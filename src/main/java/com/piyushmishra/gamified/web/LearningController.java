@@ -19,9 +19,9 @@ import java.util.*;
  @GetMapping("/quizzes") List<Map<String,Object>> quizzes(){return quizzes.findAll().stream().map(q->Map.<String,Object>of("id",q.id,"title",q.title,"moduleId",q.module.id,"questions",q.questions.stream().map(x->Map.of("id",x.id,"text",x.text,"options",x.options,"points",x.points)).toList())).toList();}
  @PreAuthorize("hasRole('ADMIN')") @PostMapping("/quizzes") ResponseEntity<?> createQuiz(@Valid @RequestBody QuizReq r){
   var module=modules.findById(r.moduleId()).orElseThrow(()->new NoSuchElementException("module not found"));
-  var quiz=new Learning.Quiz(r.title(),module);
+  final var quiz=new Learning.Quiz(r.title(),module);
   r.questions().forEach(q->{ if(q.correctIndex()<0||q.correctIndex()>=q.options().size()) throw new IllegalStateException("correctIndex out of range"); quiz.questions.add(new Learning.Question(q.text(),q.options(),q.correctIndex(),q.points())); });
-  quiz=quizzes.save(quiz); return ResponseEntity.status(201).body(Map.of("id",quiz.id,"title",quiz.title,"questionCount",quiz.questions.size()));}
+  quizzes.save(quiz); return ResponseEntity.status(201).body(Map.of("id",quiz.id,"title",quiz.title,"questionCount",quiz.questions.size()));}
  @PostMapping("/quizzes/{id}/submit") LearningService.Result submit(Authentication a,@PathVariable Long id,@Valid @RequestBody SubmitReq r){return service.submit(me(a),id,r.answers());}
  @PreAuthorize("hasRole('ADMIN')") @PostMapping("/badges") ResponseEntity<?> createBadge(@Valid @RequestBody BadgeReq r){var b=badges.save(new Learning.Badge(r.name(),r.description(),r.pointsRequired()));return ResponseEntity.status(201).body(Map.of("id",b.id,"name",b.name));}
  @GetMapping("/badges") List<Map<String,Object>> badges(){return badges.findAll().stream().map(b->Map.<String,Object>of("id",b.id,"name",b.name,"pointsRequired",b.pointsRequired)).toList();}
