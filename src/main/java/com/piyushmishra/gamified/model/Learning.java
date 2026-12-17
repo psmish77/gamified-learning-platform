@@ -8,7 +8,7 @@ public class Learning {
  @Entity public static class Quiz {
   @Id @GeneratedValue(strategy=GenerationType.IDENTITY) public Long id;
   @Column(nullable=false) public String title; @ManyToOne(optional=false) public Module module;
-  @OneToMany(cascade=CascadeType.ALL,orphanRemoval=true) public List<Question> questions=new ArrayList<>();
+  @OneToMany(cascade=CascadeType.ALL,orphanRemoval=true,fetch=FetchType.EAGER) public List<Question> questions=new ArrayList<>();
   protected Quiz(){} public Quiz(String t,Module m){title=t;module=m;} }
  @Entity public static class Question {
   @Id @GeneratedValue(strategy=GenerationType.IDENTITY) public Long id;
