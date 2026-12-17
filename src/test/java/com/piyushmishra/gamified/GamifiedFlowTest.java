@@ -28,5 +28,5 @@ import com.fasterxml.jackson.databind.ObjectMapper;
    .andExpect(status().isOk()).andExpect(jsonPath("$.score").value(10)).andExpect(jsonPath("$.newBadges[0]").value("Starter"));
   mvc.perform(get("/api/leaderboard").header("Authorization","Bearer "+learner)).andExpect(status().isOk()).andExpect(jsonPath("$[0].points").value(10));
   mvc.perform(get("/api/me/progress").header("Authorization","Bearer "+learner)).andExpect(jsonPath("$.totalPoints").value(10));
-  mvc.perform(get("/api/modules")).andExpect(status().isUnauthorized()); }
+  mvc.perform(get("/api/modules")).andExpect(status().isForbidden()); }
 }
